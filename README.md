@@ -74,6 +74,55 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
 </table>
 </div>
 
+## 📥 How to put your showcase on Steam
+
+### Before you start
+- Your Steam account must be **level 10+** and own the showcase you want to use.
+- Each file must be **5 MB or smaller** (PNG or GIF). SSB can auto-shrink GIFs to this limit on export.
+- Upload from a **web browser** on steamcommunity.com, not the Steam desktop client.
+
+### Artwork Showcase & Featured Artwork
+Repeat these steps for **each file** exported by SSB (for Artwork Showcase: main part first, then the strip).
+
+1. Sign in on steamcommunity.com in your browser and open
+   `https://steamcommunity.com/sharedfiles/edititem/767/3/`
+   (Profile → Artwork → Upload Artwork, *not for a specific game*).
+2. Choose the exported file.
+3. **Title:** Steam requires one. Tick **Hide title** if you see it, or use an invisible character as the title — copy it with the button on the right:
+   ```text
+   ⠀
+   ```
+4. Set visibility to **Public** and accept the agreement.
+5. **Before clicking Save**, open the browser console (`F12` → **Console**, or `Ctrl+Shift+J` in Chrome), paste this and press `Enter`:
+   ```js
+   $J('#image_width').val(1000).attr('id',''),$J('#image_height').val(1).attr('id','');
+   ```
+   If you get an error, use the plain-JavaScript version instead:
+   ```js
+   document.getElementsByName("image_width")[0].value = 1000;document.getElementsByName("image_height")[0].value = 1;
+   ```
+6. Click **Save and continue**.
+7. Go to **Edit Profile → Featured Showcase**, pick **Artwork Showcase** (or **Featured Artwork Showcase** for a single wide image) and select your uploads in order.
+
+> [!NOTE]
+> Right after upload the artwork preview may look like a thin or squished line. That's expected — on your profile it is shown at full height.
+
+> [!TIP]
+> If you use SSB's seamless profile background, set your profile background display to **Original size** in Steam, otherwise the seam will shift.
+
+### Workshop Showcase (5 columns)
+The 5-column layout uses Steam's *Workshop* showcase, so each file is uploaded as a workshop item instead of an artwork. The community workaround is to run this in the console on the upload page before saving:
+```js
+$J('#ConsumerAppID').val(480),$J('[name=file_type]').val(0),$J('[name=visibility]').val(0);
+```
+Upload all 5 columns in order, then choose them in **My Workshop Showcase**.
+
+> [!WARNING]
+> These console commands are community workarounds, not official Steam features. Steam can change its upload page at any time and break them.
+
+### What does the console command do?
+When you choose a file, the upload page records its width and height in two hidden fields. Steam uses them to decide how to display the image — and a tall image gets cropped. The command overwrites those values with 1000×1, so Steam treats the upload as a wide image and shows your artwork at full length. Your file itself is not changed.
+
 ## ⚡ Smart GIF encoder
 
 GIF is an old format: every frame can hold only 256 colors, and file size grows fast. Steam artwork uploads also have size limits. So instead of a generic converter, SSB ships its own GIF encoder built specifically for showcases.
