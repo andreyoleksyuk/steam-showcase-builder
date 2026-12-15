@@ -74,6 +74,31 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
 </table>
 </div>
 
+## ⚡ Smart GIF encoder
+
+GIF is an old format: every frame can hold only 256 colors, and file size grows fast. Steam artwork uploads also have size limits. So instead of a generic converter, SSB ships its own GIF encoder built specifically for showcases.
+
+**Static parts are stored only once.**
+Most of a showcase doesn't move — background, text, icons, links. The encoder compares every frame with the previous one using the original image data and writes only the pixels that actually changed. Everything else stays transparent and reuses the previous frame. A showcase with one spinning logo weighs about as much as the logo animation itself.
+
+**Only the changed area is encoded.**
+For each frame, the encoder finds the smallest rectangle that contains all the changes and saves just that region instead of the full 1143×2085 image.
+
+**Accurate colors, no flicker.**
+Each frame gets its own 256-color palette, built with the *median cut* algorithm. It spreads colors evenly across the whole image, so small details like platform icons keep their true colors instead of being swallowed by a large gradient. Unchanged pixels are never re-encoded, so static elements can't shimmer or shift color between frames.
+
+**Animated frames get the full palette.**
+After the first frame, the palette is built only from the pixels that move, so animated elements like a liquid-glass 3D logo get all 256 colors for themselves.
+
+**Automatic size fitting.**
+Set a limit, for example 5 MB, and the encoder will try to fit it automatically: first it lowers the number of colors, then the frame rate, until the GIF is small enough. You always see the result size before saving.
+
+**Seamless loops.**
+All animations in SSB are synced to one loop length, so the GIF loops without a visible jump. If nothing moves on the showcase, the GIF is saved as a single frame.
+
+**Runs locally.**
+Encoding happens entirely in your browser — nothing is uploaded to a server.
+
 ## 🔒 Privacy
 
 SSB runs entirely in your browser. Your images, fonts and projects are never uploaded anywhere — they are stored only in your browser's local storage and stay on your device. SSB has no accounts, no analytics and no tracking. The site is hosted on GitHub Pages and loads fonts from Google Fonts, so these services may receive standard technical data such as your IP address, as with any website.
