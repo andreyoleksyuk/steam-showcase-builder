@@ -13,3 +13,4 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
 
 
 ## Preview
+![Preview](ui_preview.png)
