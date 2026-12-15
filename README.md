@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="SSB.svg" width="320" alt="SSB — Steam Showcase Builder">
+  <img src="images/SSB.svg" width="320" alt="SSB — Steam Showcase Builder">
 </p>
 
 <p align="center">
@@ -13,4 +13,4 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
 
 
 ## Preview
-![Preview](ui_preview.png)
+![Preview](images/ui_preview.png)
