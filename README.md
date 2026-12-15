@@ -14,3 +14,45 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
 
 ## Preview
 ![Preview](images/ui_preview.png)
+
+## Features
+
+### 🧩 Layouts
+- **Three showcase modes:** Featured Artwork (1 wide image), Artwork Showcase (main + side strip), Workshop Showcase (5 columns)
+- Each mode keeps its own layout — switch freely without losing your work
+- **Clear showcase** in one click if you only need a background artwork
+
+### 🧱 Blocks
+- **Logo** — 2D animations (spin, pulse, float, swing, glitch, shine) or a real **3D logo** made from your image: liquid glass with iridescent shimmer, chrome or original colors, 2D → 3D transition
+- **Widget** — stats, progress bars, level ring, clock, equalizer, marquee
+- **Artwork** — image, GIF or video with fit, zoom and caption
+- **Message** — rich text: alignment, padding, line/letter spacing, gradient, outline, glow, `**bold**`, `*italic*`, `==accent==`, typewriter animation
+- **Links** — icon, title and address
+- **Platforms** — any number of icons with auto-wrap, rounding (up to circles), backing plates and drag-to-reorder
+- **Nickname** — vertical or horizontal, gradient, glow, shimmer / wave / neon flicker
+
+### 🎨 Style
+- Frosted-glass panels with background blur
+- **Neon & animated borders:** neon, rotating gradient, running lights, HUD corners, double line, glow pulse
+- Glowing frame around the whole showcase
+- **Custom fonts** (TTF, OTF, WOFF, WOFF2)
+
+### 🖼 Seamless profile background
+- Cuts the showcase out of your Steam profile background at the exact coordinates, so it blends in like it's transparent
+- Supports static and animated backgrounds (still-frame picker)
+- **Profile view** — a live mock-up of your Steam profile around the showcase
+
+### 🛠 Editor
+- Drag & resize blocks with **smart guides and snapping** (Figma-style)
+- Center / full-width buttons, undo & redo, keyboard nudging
+- Drop or paste images straight onto blocks
+- Projects save automatically in your browser
+
+### 📤 Export
+- **PNG**, **animated GIF** and video for every showcase part
+- Seamless GIF loops and auto-compression to a size limit (e.g. 5 MB)
+- Smart GIF encoder: static parts are stored once, colors stay accurate
+
+### 🌐 Other
+- 5 languages: English, Українська, Русский, Español, Deutsch
+- Runs 100% in the browser — no install, no account, files never leave your device
