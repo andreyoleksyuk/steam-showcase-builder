@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://НИК.github.io/steam-showcase/"><img src="https://img.shields.io/badge/OPEN-SSB-5ec8f0?style=for-the-badge&logo=steam&logoColor=white" alt="Open SSB"></a>
+  <a href="https://andreyoleksyuk.github.io/steam-showcase-builder/"><img src="https://img.shields.io/badge/OPEN-SSB-5ec8f0?style=for-the-badge&logo=steam&logoColor=white" alt="Open SSB"></a>
   <a href="https://github.com/НИК/steam-showcase/stargazers"><img src="https://img.shields.io/github/stars/НИК/steam-showcase?style=for-the-badge&logo=github&label=STARS&color=f5c518" alt="Stars"></a>
   <a href="https://github.com/НИК/steam-showcase/commits"><img src="https://img.shields.io/github/last-commit/НИК/steam-showcase?style=for-the-badge&label=UPDATED&color=4c1" alt="Last update"></a>
 </p>
