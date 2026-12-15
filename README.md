@@ -73,3 +73,7 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
   </tr>
 </table>
 </div>
+
+## 🔒 Privacy
+
+SSB runs entirely in your browser. Your images, fonts and projects are never uploaded anywhere — they are stored only in your browser's local storage and stay on your device. SSB has no accounts, no analytics and no tracking. The site is hosted on GitHub Pages and loads fonts from Google Fonts, so these services may receive standard technical data such as your IP address, as with any website.
