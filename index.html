@@ -133,6 +133,10 @@ input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{bord
 .plain{background:#0f151c radial-gradient(#ffffff0a 1px,transparent 1px) 0 0/18px 18px!important}
 kbd{background:#101822;border-color:#2a3f54;border-radius:2px}
 .empty{color:#8f98a0}
+.lays{display:flex;gap:6px;margin-right:8px}
+.lay{width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #2a3f54;background:rgba(9,16,24,.7);color:#7fa3bf;cursor:pointer}
+.lay:hover{color:#cfefff;border-color:#4f86ad}
+.lay.on{color:#8fe3ff;border-color:#5ec8f0;background:rgba(94,200,240,.14);box-shadow:0 0 12px rgba(94,200,240,.35),inset 0 0 0 1px rgba(94,200,240,.4)}
 .foot{margin-top:26px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);color:#5f6b77;font-size:11.5px;line-height:1.5}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#111a24}::-webkit-scrollbar-thumb{background:#3d5a76;border-radius:2px}::-webkit-scrollbar-thumb:hover{background:#4f7495}
 dialog{background:#1b2838!important;border-color:#2a3f54!important;border-radius:4px!important}
@@ -147,6 +151,10 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   </div>
 
   <div class="pane" id="p-blocks">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:4px">
+     <button class="btn" id="clearAll" title="Убрать все блоки — останется только фон. Ctrl+Z вернёт">🧹 Очистить витрину</button>
+     <button class="btn" id="tplBack" title="Вернуть стандартный набор блоков для этого режима">↺ Вернуть шаблон</button></div>
+    <p class="note" id="clearNote" style="margin-top:2px">Нужен просто красивый арт? Очисти витрину и загрузи картинку или GIF во вкладке «Фон и стиль» — он нарежется на части сам.</p>
     <h3>Добавить блок</h3>
     <div class="add" id="addbtns"></div>
     <h3>Блоки на витрине</h3>
@@ -157,7 +165,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <div class="pane" id="p-style" hidden></div>
 
   <div class="pane" id="p-export" hidden>
-    <div class="row"><label for="xpart">Что экспортировать</label><select id="xpart"><option value="both">Обе части (два файла)</option><option value="main">Большая часть 1143×2085</option><option value="side">Полоска 226×2085</option></select></div>
+    <div class="row"><label for="xpart">Что экспортировать</label><select id="xpart"></select></div>
     <div style="display:grid;gap:8px;margin-top:4px">
       <button class="btn main" id="xgif" style="min-height:48px;font-size:15px">⬇ Скачать GIF (анимация)</button>
       <button class="btn" id="xpng" style="min-height:44px">⬇ Скачать PNG (картинка)</button>
@@ -181,7 +189,11 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 
 <section class="center">
   <div class="bar">
-    <button class="btn" id="undo" title="Отменить (Ctrl+Z)">↶</button><button class="btn" id="redo" title="Повторить (Ctrl+Shift+Z)">↷</button>
+    <div class="lays" role="group" aria-label="Режим витрины">
+ <button class="lay" data-lay="single" title="Одна широкая витрина (Избранный арт) — 1423×2085"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="3" width="12" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+ <button class="lay" data-lay="split" title="Большая часть + полоска (Витрина артов) — 1143 + 226"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="3.5" y="3" width="11" height="18" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="16.5" y="3" width="4" height="18" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+ <button class="lay" data-lay="five" title="Пять колонок (Витрина мастерской) — 5 × 268"><svg viewBox="0 0 24 24" width="22" height="22"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3" width="2.6" height="18" rx=".8"/><rect x="6.85" y="3" width="2.6" height="18" rx=".8"/><rect x="11.2" y="3" width="2.6" height="18" rx=".8"/><rect x="15.55" y="3" width="2.6" height="18" rx=".8"/><rect x="19.9" y="3" width="2.6" height="18" rx=".8"/></g></svg></button>
+</div><button class="btn" id="undo" title="Отменить (Ctrl+Z)">↶</button><button class="btn" id="redo" title="Повторить (Ctrl+Shift+Z)">↷</button>
     <button class="btn" id="play">⏸ Анимация</button><button class="btn main" id="gotoexp">⬇ Экспорт</button>
     <label class="crow" style="margin:0 6px"><input type="checkbox" id="gridchk" checked>Сетка и рамки</label><label class="crow" style="margin:0 6px" title="Прилипание к краям и центрам других блоков, одинаковые отступы. Alt или Shift при перетаскивании — временно выключить"><input type="checkbox" id="magchk" checked>Магнит и направляющие</label>
     <span class="sp"></span>
@@ -233,25 +245,45 @@ function defBlock(type,x,y,w,h){
  }[type];
  return Object.assign(b,d);
 }
+function tpl(l,gap=20){
+ if(l==='single'){const W=1423,iw=W-48;return[
+  defBlock('logo',24,24,440,440),defBlock('widget',488,24,W-512,440),
+  Object.assign(defBlock('username',24,488,iw,130),{vertical:false,size:96}),
+  defBlock('artwork',24,642,iw,520),defBlock('message',24,1186,iw,300),
+  Object.assign(defBlock('link',24,1510,iw,110),{title:'Ссылка 1',url:'example.com/one'}),
+  Object.assign(defBlock('link',24,1632,iw,110),{title:'Ссылка 2',url:'example.com/two'}),
+  defBlock('platforms',24,1766,iw,295)];}
+ if(l==='five'){const cx=i=>i*(268+gap)+14,w=240;return[
+  Object.assign(defBlock('username',cx(0),24,w,2037),{size:200}),
+  defBlock('artwork',cx(1),24,w,2037),
+  defBlock('logo',cx(2),24,w,240),Object.assign(defBlock('message',cx(2),288,w,1749),{size:34,valign:'top'}),
+  Object.assign(defBlock('widget',cx(3),24,w,400),{wtype:'level',title:'Уровень'}),
+  Object.assign(defBlock('link',cx(3),448,w,110),{title:'Ссылка 1',url:''}),
+  Object.assign(defBlock('link',cx(3),570,w,110),{title:'Ссылка 2',url:''}),
+  Object.assign(defBlock('platforms',cx(4),24,w,2037),{title:'',isize:150})];}
+ const sx=MW+gap;return[
+  defBlock('logo',24,24,440,440),defBlock('widget',488,24,631,440),defBlock('artwork',24,488,1095,560),defBlock('message',24,1072,1095,380),
+  Object.assign(defBlock('link',24,1476,1095,110),{title:'Ссылка 1',url:'example.com/one'}),
+  Object.assign(defBlock('link',24,1598,1095,110),{title:'Ссылка 2',url:'example.com/two'}),
+  Object.assign(defBlock('link',24,1720,1095,110),{title:'Ссылка 3',url:'example.com/three'}),
+  defBlock('platforms',24,1842,1095,219),defBlock('username',sx+18,24,190,2037)];}
 function defaults(){
- const sx=MW+20;
- return {v:1,gap:20,L:4,snap:8,fonts:[],prof:{name:'',level:10,avatar:null},wm:{on:true,t1:'Powered by SSB',t2:'Steam Showcase Builder · GitHub',a:.3,size:20,pos:'right'},
-  style:{bgA:0.35,bgC:'#07090d',blur:14,radius:22,border:2,borderC:'#ffffff',borderA:0.14,pad:28,font:'Montserrat',color:'#f3f5f9',accent:'#b6ff3b'},
+ return {v:1,gap:20,L:4,snap:8,layout:'split',lb:{},fonts:[],prof:{name:'',level:10,avatar:null},wm:{on:true,t1:'Powered by SSB',t2:'Steam Showcase Builder · GitHub',a:.3,size:20,pos:'right'},
+  style:{bgA:0.35,bgC:'#07090d',blur:14,radius:22,border:2,borderC:'#ffffff',borderA:0.14,pad:28,font:'Montserrat',color:'#f3f5f9',accent:'#b6ff3b',fx:'none',fxC1:'#ff4fd8',fxC2:'#5ec8f0',fxW:3,fxGlow:22,fxPulse:false},
+  frame:{on:false,fx:'neon',fxC1:'#ff4fd8',fxC2:'#5ec8f0',fxW:4,fxGlow:28,fxPulse:false,radius:18,inset:8},
   bg:{steam:false,anim:false,ft:0,sdx:0,sdy:0,sz:1,shared:true,main:{asset:null,zoom:1,ox:50,oy:50,dark:0.2,bblur:0,c1:'#2a1f4a',c2:'#0a1a2a'},side:{asset:null,zoom:1,ox:50,oy:50,dark:0.2,bblur:0,c1:'#2a1f4a',c2:'#0a1a2a'}},
-  blocks:[
-   defBlock('logo',24,24,440,440),
-   defBlock('widget',488,24,631,440),
-   defBlock('artwork',24,488,1095,560),
-   defBlock('message',24,1072,1095,380),
-   Object.assign(defBlock('link',24,1476,1095,110),{title:'Ссылка 1',url:'example.com/one'}),
-   Object.assign(defBlock('link',24,1598,1095,110),{title:'Ссылка 2',url:'example.com/two'}),
-   Object.assign(defBlock('link',24,1720,1095,110),{title:'Ссылка 3',url:'example.com/three'}),
-   defBlock('platforms',24,1842,1095,219),
-   defBlock('username',sx+18,24,190,2037)
-  ]};
+  blocks:tpl('split')};
 }
 let P=defaults(),sel=null;
-const stageW=()=>MW+P.gap+SW, sideX=()=>MW+P.gap;
+const K=MW/506;
+function PARTS(){const g=P.gap,L=P.layout||'split';
+ if(L==='single')return[{id:'feat',x:0,w:1423,name:'showcase-featured',label:'Витрина',short:'витрина'}];
+ if(L==='five')return[0,1,2,3,4].map(i=>({id:'w'+(i+1),x:i*(268+g),w:268,name:'showcase-workshop-'+(i+1),label:'Колонка '+(i+1),short:'кол. '+(i+1)}));
+ return[{id:'main',x:0,w:MW,name:'showcase-main',label:'Большая часть',short:'большая'},{id:'side',x:MW+g,w:SW,name:'showcase-side',label:'Полоска',short:'полоска'}];}
+const stageW=()=>{const p=PARTS(),l=p[p.length-1];return l.x+l.w;};
+const sideX=()=>PARTS()[PARTS().length-1].x;
+function partIdx(b){const c=b.x+b.w/2,ps=PARTS();let bi=0,bd=1e9;ps.forEach((p,i)=>{const d=c<p.x?p.x-c:c>p.x+p.w?c-p.x-p.w:0;if(d<bd){bd=d;bi=i;}});return bi;}
+const partById=id=>PARTS().find(p=>p.id===id)||PARTS()[0];
 
 /* ---------- storage ---------- */
 let db=null;
@@ -299,7 +331,7 @@ function alertNote(el,t){const p=document.createElement('p');p.className='note';
 /* ---------- history ---------- */
 let hist=[],hi=-1;
 function commit(){const s=JSON.stringify(P);if(s===hist[hi])return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1;save();}
-function restore(s){P=JSON.parse(s);if(sel&&!P.blocks.find(b=>b.id===sel))sel=null;bgDirty=true;sizeCanvas();renderList();renderProps();renderStyle();need=true;save();}
+function restore(s){P=JSON.parse(s);setTimeout(syncLayoutUI);if(sel&&!P.blocks.find(b=>b.id===sel))sel=null;bgDirty=true;sizeCanvas();renderList();renderProps();renderStyle();need=true;save();}
 $('undo').onclick=()=>{if(hi>0){hi--;restore(hist[hi]);}};
 $('redo').onclick=()=>{if(hi<hist.length-1){hi++;restore(hist[hi]);}};
 
@@ -352,7 +384,7 @@ const ST=b=>b.st||P.style, ACC=()=>P.style.accent, INK=()=>P.style.color;
 
 /* backgrounds */
 function bgAnimated(){if(P.bg.steam)return !!P.bg.anim&&isAnimAsset(P.bg.main.asset);return isAnimAsset(P.bg.main.asset)||(!P.bg.shared&&isAnimAsset(P.bg.side.asset));}
-const SK=()=>MW/506, SKS=()=>SW/100;
+const SK=()=>K, SKS=()=>K;
 function bgSrc(t){const g=P.bg.main,a=g.asset&&A[g.asset];if(!a)return null;if(P.bg.anim||a.kind==='img')return src(g.asset,t);if(a.kind==='anim')return src(g.asset,P.bg.ft||0);return src(g.asset,0);}
 function freezeBg(){const a=P.bg.main.asset&&A[P.bg.main.asset];if(!a||a.kind!=='video')return;const v=a.el;
  if(P.bg.steam&&!P.bg.anim){v.pause();const go=()=>{v.currentTime=Math.min(P.bg.ft||0,Math.max(0,(v.duration||1)-.05));};v.onseeked=()=>{bgDirty=true;need=true};if(v.readyState>=1)go();else v.onloadedmetadata=go;}
@@ -363,25 +395,26 @@ function steamCrop(c,s,dx,dy){const g=steamGeo(s),z=g.z;
  const part=(px,pw,ph,tx,tw)=>{/* clip source rect to image so browsers that refuse out-of-range rects still draw */
   let sx=px/z,sy=g.y/z,sw=pw/z,sh=ph/z;const kx=tw/sw,ky=H/sh;let x0=Math.max(0,sx),y0=Math.max(0,sy),x1=Math.min(s.w,sx+sw),y1=Math.min(s.h,sy+sh);
   if(x1<=x0||y1<=y0)return;c.drawImage(s.el,x0,y0,x1-x0,y1-y0,tx+(x0-sx)*kx,dy+(y0-sy)*ky,(x1-x0)*kx,(y1-y0)*ky);};
- part(g.mx,506,g.mh,dx,MW);part(g.sx,100,g.sh,dx+sideX(),SW);}
+ for(const p of PARTS())part(g.mx+p.x/K,p.w/K,H/K,dx+p.x,p.w);}
 function steamStatus(){const id=P.bg.main.asset,a=id&&A[id];
  if(!id)return['bad','Файл фона ещё не загружен — поэтому витрина серая. Загрузи его кнопкой ниже.'];
  if(!a)return['bad','Файл фона потерялся (браузер очистил хранилище). Загрузи его заново.'];
  if(a.kind==='video'&&a.bad)return['bad','Браузер не смог воспроизвести это видео (часто так с .webm в Safari). Открой конструктор в Chrome/Edge или загрузи фон как mp4 или GIF.'];
- const g=steamGeo({w:a.w,h:a.h});const inside=g.mx>=0&&g.sx+100<=g.dw&&g.y<g.dh;
- if(!inside||g.y>=g.dh)return['bad',`Файл ${a.w}×${a.h} слишком маленький: под витрину нужна область примерно x ${g.mx}–${g.sx+100}, y ${g.y}–${Math.round(g.y+g.mh)} (в пикселях фона шириной 1920). Похоже, это не фон профиля в исходном размере — проверь файл или подбери «Масштаб файла».`];
- const cut=g.y+g.mh>g.dh;return['ok',`Файл ${a.w}×${a.h}. Витрина берёт область x ${g.mx}–${g.sx+100}, y ${g.y}–${Math.round(g.y+g.mh)}.${cut?' Фон заканчивается раньше низа витрины — ниже будет тёмная заливка, как и в самом профиле.':''}`];}
+ const g=steamGeo({w:a.w,h:a.h}),rx=Math.round(g.mx+stageW()/K);const inside=g.mx>=0&&rx<=g.dw&&g.y<g.dh;
+ if(!inside||g.y>=g.dh)return['bad',`Файл ${a.w}×${a.h} слишком маленький: под витрину нужна область примерно x ${g.mx}–${rx}, y ${g.y}–${Math.round(g.y+g.mh)} (в пикселях фона шириной 1920). Похоже, это не фон профиля в исходном размере — проверь файл или подбери «Масштаб файла».`];
+ const cut=g.y+g.mh>g.dh;return['ok',`Файл ${a.w}×${a.h}. Витрина берёт область x ${g.mx}–${rx}, y ${g.y}–${Math.round(g.y+g.mh)}.${cut?' Фон заканчивается раньше низа витрины — ниже будет тёмная заливка, как и в самом профиле.':''}`];}
 function drawBgPart(c,g,x,y,w,h,t){
  const gr=c.createLinearGradient(x,y,x+w*.3,y+h);gr.addColorStop(0,g.c1);gr.addColorStop(1,g.c2);c.fillStyle=gr;c.fillRect(x,y,w,h);
  const s=src(g.asset,t);
  if(s){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();if(g.bblur)c.filter=`blur(${g.bblur}px)`;fit(c,s,x,y,w,h,'cover',g.zoom,g.ox,g.oy);c.filter='none';c.restore();}
  if(g.dark>0){c.fillStyle=`rgba(0,0,0,${g.dark})`;c.fillRect(x,y,w,h);}
 }
+function clearGaps(){const ps=PARTS();for(let i=1;i<ps.length;i++){const a=ps[i-1];bgX.clearRect(a.x+a.w,0,ps[i].x-a.x-a.w,H);}}
 function buildBg(t){
  const W=stageW();bgX.clearRect(0,0,W,H);
- if(P.bg.steam){bgX.fillStyle='#1b1f27';bgX.fillRect(0,0,W,H);const sb=bgSrc(t);if(sb&&sb.w>16)steamCrop(bgX,sb,0,0);bgX.clearRect(MW,0,P.gap,H);blurCache.clear();bgDirty=false;drawPageBg(t);return;}
- if(P.bg.shared){drawBgPart(bgX,P.bg.main,0,0,W,H,t);bgX.clearRect(MW,0,P.gap,H);}
- else{drawBgPart(bgX,P.bg.main,0,0,MW,H,t);drawBgPart(bgX,P.bg.side,sideX(),0,SW,H,t);}
+ if(P.bg.steam){bgX.fillStyle='#1b1f27';bgX.fillRect(0,0,W,H);const sb=bgSrc(t);if(sb&&sb.w>16)steamCrop(bgX,sb,0,0);clearGaps();blurCache.clear();bgDirty=false;drawPageBg(t);return;}
+ if(P.bg.shared){drawBgPart(bgX,P.bg.main,0,0,W,H,t);clearGaps();}
+ else PARTS().forEach((p,i)=>drawBgPart(bgX,i?P.bg.side:P.bg.main,p.x,0,p.w,H,t));
  blurCache.clear();bgDirty=false;drawPageBg(t);
 }
 function blurred(r){let c=blurCache.get(r);if(c)return c;c=document.createElement('canvas');c.width=Math.ceil(stageW()/2);c.height=Math.ceil(H/2);
@@ -596,27 +629,46 @@ const R={
   c.restore();}
 };
 
+/* ---------- border effects ---------- */
+function drawFx(c,x,y,w,h,r,o,t,seed){const fx=o.fx,c1=o.fxC1||'#ff4fd8',c2=o.fxC2||'#5ec8f0',lw=o.fxW||3,a=TAU*t/P.L;
+ let gl=o.fxGlow??20;if(o.fxPulse)gl*=.55+.45*Math.sin(a*2);
+ const path=(ix=0)=>rr(c,x+lw/2+ix,y+lw/2+ix,w-lw-ix*2,h-lw-ix*2,Math.max(0,r-lw/2-ix));
+ c.save();c.lineJoin='round';c.lineCap='round';
+ if(fx==='neon'){c.strokeStyle=c1;c.lineWidth=lw;c.shadowColor=c1;for(const k of [1,.55])if(gl>0){c.shadowBlur=gl*k;path();c.stroke();}
+  c.shadowBlur=0;c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=Math.max(1,lw*.35);path();c.stroke();}
+ else if(fx==='grad'){const g=c.createConicGradient(a,x+w/2,y+h/2);g.addColorStop(0,c1);g.addColorStop(.33,c2);g.addColorStop(.66,c1);g.addColorStop(1,c1);
+  c.strokeStyle=g;c.lineWidth=lw;if(gl>0){c.shadowColor=c1;c.shadowBlur=gl;}path();c.stroke();c.shadowBlur=0;path();c.stroke();}
+ else if(fx==='scan'){const per=2*(w+h),seg=per*.18;c.strokeStyle=c1;c.globalAlpha=.35;c.lineWidth=lw*.6;path();c.stroke();c.globalAlpha=1;
+  c.setLineDash([seg,per-seg]);for(const [col,off] of [[c1,0],[c2,per/2]]){c.lineDashOffset=-((t/P.L)%1)*per-off;c.strokeStyle=col;c.lineWidth=lw;c.shadowColor=col;c.shadowBlur=gl;path();c.stroke();}c.setLineDash([]);}
+ else if(fx==='corners'){const L=Math.min(w,h)*.16,i=lw/2;c.strokeStyle=c1;c.lineWidth=lw;c.shadowColor=c1;c.shadowBlur=gl;c.beginPath();
+  c.moveTo(x+i,y+L);c.lineTo(x+i,y+i);c.lineTo(x+L,y+i);c.moveTo(x+w-L,y+i);c.lineTo(x+w-i,y+i);c.lineTo(x+w-i,y+L);
+  c.moveTo(x+w-i,y+h-L);c.lineTo(x+w-i,y+h-i);c.lineTo(x+w-L,y+h-i);c.moveTo(x+L,y+h-i);c.lineTo(x+i,y+h-i);c.lineTo(x+i,y+h-L);c.stroke();
+  c.shadowBlur=0;c.globalAlpha=.25;c.lineWidth=1;path();c.stroke();}
+ else if(fx==='double'){c.lineWidth=lw;c.strokeStyle=c1;c.shadowColor=c1;c.shadowBlur=gl;path();c.stroke();c.strokeStyle=c2;c.shadowColor=c2;c.lineWidth=Math.max(1,lw*.5);path(lw*2.2);c.stroke();}
+ c.restore();}
 /* ---------- render ---------- */
-function partOf(b){return (b.x+b.w/2)<MW+P.gap/2?'main':'side';}
+function partOf(b){return PARTS()[partIdx(b)].id;}
 function render(t){
  const W=stageW();
  if(bgDirty||bgAnimated())buildBg(t);
  ctx.clearRect(0,0,W,H);
  if(!EX){ctx.fillStyle='#07080b';ctx.fillRect(0,0,W,H);}
  ctx.drawImage(bgC,0,0);
- for(const b of P.blocks){if(b.hidden)continue;const pt=partOf(b);
-  ctx.save();ctx.beginPath();pt==='main'?ctx.rect(0,0,MW,H):ctx.rect(sideX(),0,SW,H);ctx.clip();
+ for(const b of P.blocks){if(b.hidden)continue;const pr=partRect(partOf(b));
+  ctx.save();ctx.beginPath();ctx.rect(pr.x,0,pr.w,H);ctx.clip();
   panel(ctx,b);const s=ST(b);const np=b.type==='artwork'&&b.nopad;
   const pad=np?0:b.type==='link'?Math.min(s.pad,18):s.pad,x=b.x+pad,y=b.y+pad,w=Math.max(1,b.w-pad*2),h=Math.max(1,b.h-pad*2);
   ctx.save();if(np){rr(ctx,b.x,b.y,b.w,b.h,Math.min(s.radius,b.w/2,b.h/2));}else{ctx.beginPath();ctx.rect(x-2,y-2,w+4,h+4);}ctx.clip();
   try{R[b.type](ctx,b,t,x,y,w,h);}catch(e){}
-  ctx.restore();ctx.restore();}
- if(P.wm&&P.wm.on&&(P.wm.t1||P.wm.t2)){const m=P.wm,z=m.size,pad=Math.max(18,z*1.3);ctx.save();ctx.beginPath();ctx.rect(0,0,MW,H);ctx.clip();
+  ctx.restore();const fs=ST(b);if(fs.fx&&fs.fx!=='none')drawFx(ctx,b.x,b.y,b.w,b.h,Math.min(fs.radius,b.w/2,b.h/2),fs,t,b.id);ctx.restore();}
+ if(P.frame&&P.frame.on)for(const p of PARTS()){const f=P.frame,i=f.inset;ctx.save();ctx.beginPath();ctx.rect(p.x,0,p.w,H);ctx.clip();drawFx(ctx,p.x+i,i,p.w-i*2,H-i*2,Math.min(f.radius,p.w/2-i),f,t,p.id);ctx.restore();}
+ if(P.wm&&P.wm.on&&(P.wm.t1||P.wm.t2)){const m=P.wm,wp=PARTS().reduce((a,p)=>p.w>=a.w?p:a);let z=m.size;const pad=Math.max(14,z*1.1);ctx.save();ctx.beginPath();ctx.rect(wp.x,0,wp.w,H);ctx.clip();
+  {ctx.font=`600 ${z*1.3}px Inter`;const w1=ctx.measureText(m.t1||'').width;ctx.font=`400 ${z}px Inter`;const w2=ctx.measureText(m.t2||'').width;const mw=Math.max(w1,w2);if(mw>wp.w-pad*2)z*= (wp.w-pad*2)/mw;}
   ctx.globalAlpha=m.a;ctx.fillStyle='#ffffff';ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=z*.25;ctx.textBaseline='alphabetic';
-  ctx.textAlign=m.pos==='left'?'left':m.pos==='center'?'center':'right';const tx=m.pos==='left'?pad:m.pos==='center'?MW/2:MW-pad;let ty=H-pad;
+  ctx.textAlign=m.pos==='left'?'left':m.pos==='center'?'center':'right';const tx=m.pos==='left'?wp.x+pad:m.pos==='center'?wp.x+wp.w/2:wp.x+wp.w-pad;let ty=H-pad;
   if(m.t2){ctx.font=`400 ${z}px "Segoe UI", Inter, system-ui, sans-serif`;ctx.fillText(m.t2,tx,ty);ty-=z*1.35;}
   if(m.t1){ctx.font=`600 ${z*1.3}px "Segoe UI", Inter, system-ui, sans-serif`;ctx.fillText(m.t1,tx,ty);}ctx.restore();}
- if(!EX){if(P.bg.steam){const [k,t]=steamStatus();if(k!=='ok'){ctx.save();ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(40,H/2-110,MW-80,220);ctx.fillStyle='#ffb35c';ctx.font='700 30px Inter';ctx.textAlign='center';ctx.fillText('Фон профиля не отображается',MW/2,H/2-50);ctx.fillStyle='#fff';ctx.font='500 22px Inter';wrap(ctx,t,MW-140).slice(0,4).forEach((l,i)=>ctx.fillText(l,MW/2,H/2-5+i*30));ctx.restore();}}overlay();}
+ if(!EX){if(P.bg.steam){const [k,t]=steamStatus();if(k!=='ok'){ctx.save();ctx.fillStyle='rgba(0,0,0,.75)';{const W0=Math.min(stageW(),1143);ctx.fillRect(40,H/2-110,W0-80,220);}ctx.fillStyle='#ffb35c';ctx.font='700 30px Inter';ctx.textAlign='center';ctx.fillText('Фон профиля не отображается',Math.min(stageW(),1143)/2,H/2-50);ctx.fillStyle='#fff';ctx.font='500 22px Inter';wrap(ctx,t,Math.min(stageW(),1143)-140).slice(0,4).forEach((l,i)=>ctx.fillText(l,Math.min(stageW(),1143)/2,H/2-5+i*30));ctx.restore();}}overlay();}
 }
 const HS=()=>14*cv.width/cv.getBoundingClientRect().width;
 function drawGuides(k){if(!guides.length)return;ctx.save();ctx.strokeStyle='#ff3fa4';ctx.fillStyle='#ff3fa4';ctx.lineWidth=1.6*k;
@@ -629,7 +681,7 @@ function overlay(){
  const k=cv.width/cv.getBoundingClientRect().width;
  drawGuides(k);
  if($('gridchk').checked){ctx.save();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2*k;ctx.setLineDash([10*k,8*k]);
-  ctx.strokeRect(1,1,MW-2,H-2);ctx.strokeRect(sideX()+1,1,SW-2,H-2);ctx.setLineDash([]);
+  for(const p of PARTS())ctx.strokeRect(p.x+1,1,p.w-2,H-2);ctx.setLineDash([]);
   for(const b of P.blocks)if(!b.hidden&&b.id!==sel){ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.5*k;ctx.strokeRect(b.x,b.y,b.w,b.h);}
   ctx.restore();}
  const b=P.blocks.find(q=>q.id===sel);if(!b)return;
@@ -641,7 +693,8 @@ function overlay(){
  ctx.fillRect(b.x,b.y-22*k,tw+12*k,20*k);ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(lab,b.x+6*k,b.y-12*k);ctx.restore();
 }
 const corners=b=>[[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]];
-function anyAnim(){if(bgAnimated())return true;for(const b of P.blocks){if(b.hidden)continue;
+function anyAnim(){if(bgAnimated())return true;const fxA=o=>o&&o.fx&&o.fx!=='none'&&(['grad','scan'].includes(o.fx)||o.fxPulse);if(P.frame&&P.frame.on&&fxA(P.frame))return true;
+ for(const b of P.blocks)if(!b.hidden&&fxA(ST(b)))return true;for(const b of P.blocks){if(b.hidden)continue;
  if((b.type==='logo'&&b.src&&(b.anim!=='none'||isAnimAsset(b.src)))||(b.type==='artwork'&&isAnimAsset(b.src)))return true;
  if(b.type==='widget'&&['level','clock','eq','marquee'].includes(b.wtype))return true;
  if(b.type==='message'&&b.anim!=='none')return true;if(b.type==='username'&&b.anim!=='none')return true;
@@ -651,12 +704,12 @@ function loop(now){if(!busy){if(playing)tNow=(now-t0)/1000;if(need||(playing&&an
 $('play').onclick=()=>{playing=!playing;if(playing)t0=performance.now()-tNow*1000;$('play').textContent=playing?'⏸ Анимация':'▶ Анимация';need=true;};
 $('gridchk').onchange=()=>need=true;
 function drawPreview(){const sb=bgSrc(tNow);const c=$('pvc'),x=c.getContext('2d');if(!sb){return;}
- EX=true;render(tNow);const m=cropCanvas('main'),sd=cropCanvas('side');EX=false;need=true;
- const sc=Math.min(1,1400/sb.w),bh=Math.max(sb.h,256+H/SK()+60);c.width=Math.round(sb.w*sc);c.height=Math.round(bh*sc);
+ EX=true;render(tNow);const crops=PARTS().map(p=>[p,cropCanvas(p.id)]);EX=false;need=true;
+ const sc=Math.min(1,1400/sb.w),bh=Math.max(sb.h,256+H/K+60);c.width=Math.round(sb.w*sc);c.height=Math.round(bh*sc);
  x.fillStyle='#1b1f27';x.fillRect(0,0,c.width,c.height);x.drawImage(sb.el,0,0,sb.w*sc,sb.h*sc);
- const hw=Math.floor(sb.w/2),y0=256*sc,mh=H/SK()*sc;
- x.drawImage(m,(hw-465)*sc,y0,506*sc,mh);x.drawImage(sd,(hw+50)*sc,y0,100*sc,H/SKS()*sc);
- if($('pvfr').checked){x.strokeStyle='rgba(182,255,59,.7)';x.setLineDash([6,5]);x.lineWidth=1;x.strokeRect((hw-465)*sc,y0,506*sc,mh);x.strokeRect((hw+50)*sc,y0,100*sc,H/SKS()*sc);x.setLineDash([]);}}
+ const hw=Math.floor(sb.w/2),y0=256*sc,mh=H/K*sc;
+ for(const [p,cc] of crops)x.drawImage(cc,(hw-465+p.x/K)*sc,y0,p.w/K*sc,mh);
+ if($('pvfr').checked){x.strokeStyle='rgba(182,255,59,.7)';x.setLineDash([6,5]);x.lineWidth=1;for(const [p] of crops)x.strokeRect((hw-465+p.x/K)*sc,y0,p.w/K*sc,mh);x.setLineDash([]);}}
 document.addEventListener('click',e=>{if(e.target.id==='pvbtn'){if(!bgSrc(tNow)){msg('Сначала загрузи файл фона профиля.');return;}drawPreview();$('pvd').showModal();}});
 $('pvclose').onclick=()=>$('pvd').close();$('pvfr').onchange=drawPreview;
 $('gotoexp').onclick=()=>document.querySelector('[data-tab=export]').click();
@@ -666,7 +719,7 @@ function pt(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.w
 function hit(x,y){for(let i=P.blocks.length-1;i>=0;i--){const b=P.blocks[i];if(!b.hidden&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return b;}return null;}
 /* ---------- smart guides ---------- */
 let guides=[];
-function partRect(p){return p==='main'?{x:0,w:MW}:{x:sideX(),w:SW};}
+function partRect(p){return partById(p);}
 function others(b){const p=partOf(b);return P.blocks.filter(q=>q!==b&&!q.hidden&&partOf(q)===p);}
 function lineCands(b,axis){const p=partRect(partOf(b)),c=[];
  if(axis==='x'){c.push({v:p.x,r:null},{v:p.x+p.w/2,r:null,mid:1},{v:p.x+p.w,r:null});for(const q of others(b))c.push({v:q.x,r:q},{v:q.x+q.w/2,r:q,mid:1},{v:q.x+q.w,r:q});}
@@ -732,27 +785,35 @@ async function putFiles(b,files,x){
  if(b&&b.type==='platforms'){for(const f of files)b.icons.push(await addAsset(f));}
  else if(b&&(b.type==='logo'||b.type==='artwork'))b.src=await addAsset(files[0]);
  else if(b&&b.type==='link')b.icon=await addAsset(files[0]);
- else{const id=await addAsset(files[0]);if(!P.bg.shared&&x>MW)P.bg.side.asset=id;else P.bg.main.asset=id;bgDirty=true;renderStyle();}
+ else{const id=await addAsset(files[0]);if(!P.bg.shared&&x>PARTS()[0].x+PARTS()[0].w)P.bg.side.asset=id;else P.bg.main.asset=id;bgDirty=true;renderStyle();}
  if(b)select(b.id);commit();need=true;}
 
 /* ---------- block list ---------- */
 $('addbtns').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="btn" data-add="${k}">+ ${v}</button>`).join('');
 $('addbtns').onclick=e=>{const t=e.target.dataset.add;if(!t)return;
  const sz={logo:[400,400],widget:[600,400],artwork:[1095,560],message:[1095,320],link:[1095,110],platforms:[1095,220],username:[190,1200]}[t];
- const b=t==='username'?defBlock(t,sideX()+18,24,sz[0],sz[1]):defBlock(t,40,40,sz[0],sz[1]);P.blocks.push(b);select(b.id);commit();};
+ const ps=PARTS(),l=P.layout||'split';let b;
+ if(t==='username'&&l==='split')b=defBlock(t,sideX()+18,24,sz[0],sz[1]);
+ else if(l==='five'){b=defBlock(t,ps[0].x+14,40,240,Math.min(sz[1],t==='username'?1200:sz[1]));if(b.w>240)b.w=240;}
+ else{b=defBlock(t,40,40,Math.min(sz[0],ps[0].w-80),sz[1]);if(t==='username'){b.vertical=false;b.w=ps[0].w-80;b.h=140;}}P.blocks.push(b);select(b.id);commit();};
 function renderList(){
- $('list').innerHTML=P.blocks.map((b,i)=>`<div class="item${b.id===sel?' on':''}${b.hidden?' off':''}" data-id="${b.id}"><span>${esc(TYPES[b.type])}${b.type==='link'||b.type==='username'?' · '+esc(b.title||b.text||''):''}</span><small>${partOf(b)==='main'?'большая':'полоска'}</small>
- <button class="ib" data-act="up" title="Выше по слоям" aria-label="Выше">▲</button><button class="ib" data-act="vis" title="Скрыть/показать" aria-label="Видимость">${b.hidden?'◌':'●'}</button><button class="ib" data-act="del" title="Удалить" aria-label="Удалить">✕</button></div>`).reverse().join('')||'<div class="empty">Пусто — добавь блок</div>';}
+ $('list').innerHTML=P.blocks.map((b,i)=>`<div class="item${b.id===sel?' on':''}${b.hidden?' off':''}" data-id="${b.id}"><span>${esc(TYPES[b.type])}${b.type==='link'||b.type==='username'?' · '+esc(b.title||b.text||''):''}</span><small>${partById(partOf(b)).short}</small>
+ <button class="ib" data-act="up" title="Выше по слоям" aria-label="Выше">▲</button><button class="ib" data-act="vis" title="Скрыть/показать" aria-label="Видимость">${b.hidden?'◌':'●'}</button><button class="ib" data-act="del" title="Удалить" aria-label="Удалить">✕</button></div>`).reverse().join('')||'<div class="empty">Блоков нет — на витрине только фон. Загрузи арт во вкладке «Фон и стиль» или добавь блоки выше.</div>';}
 $('list').onclick=e=>{const it=e.target.closest('.item');if(!it)return;const id=it.dataset.id,act=e.target.dataset.act,i=P.blocks.findIndex(b=>b.id===id);
  if(act==='del')return delBlock(id);
  if(act==='vis'){P.blocks[i].hidden=!P.blocks[i].hidden;commit();renderList();need=true;return;}
  if(act==='up'){if(i<P.blocks.length-1){const [b]=P.blocks.splice(i,1);P.blocks.splice(i+1,0,b);commit();renderList();need=true;}return;}
  select(id);};
+$('clearAll').onclick=()=>{if(!P.blocks.length)return;P.blocks=[];sel=null;commit();renderList();renderProps();need=true;$('clearNote').textContent='Витрина очищена. Передумал — жми Ctrl+Z или «Вернуть шаблон».';};
+$('tplBack').onclick=()=>{P.blocks=tpl(P.layout||'split',P.gap);sel=null;commit();renderList();renderProps();need=true;$('clearNote').textContent='Стандартные блоки вернулись. Ctrl+Z — отменить.';};
 function delBlock(id){P.blocks=P.blocks.filter(b=>b.id!==id);if(sel===id)sel=null;commit();renderList();renderProps();need=true;}
 function dupBlock(id){const b=P.blocks.find(q=>q.id===id);const n=JSON.parse(JSON.stringify(b));n.id=uid();n.x+=24;n.y+=24;P.blocks.push(n);select(n.id);commit();}
 
 /* ---------- forms ---------- */
-const STYLE_F=[['bgA','range','Непрозрачность панели (0 — видно только фон)',0,1,.01],['bgC','color','Цвет панели'],['blur','range','Размытие фона под панелью',0,40,1],['radius','range','Скругление углов',0,100,1],['border','range','Толщина рамки',0,12,1],['borderC','color','Цвет рамки'],['borderA','range','Видимость рамки',0,1,.01],['pad','range','Внутренний отступ',0,90,1]];
+const STYLE_F=[['bgA','range','Непрозрачность панели (0 — видно только фон)',0,1,.01],['bgC','color','Цвет панели'],['blur','range','Размытие фона под панелью',0,40,1],['radius','range','Скругление углов',0,100,1],['border','range','Толщина рамки',0,12,1],['borderC','color','Цвет рамки'],['borderA','range','Видимость рамки',0,1,.01],['pad','range','Внутренний отступ',0,90,1],
+ ['fx','sel','Эффект рамки',[['none','Нет'],['neon','Неон'],['grad','Градиентный перелив (вращается)'],['scan','Бегущие огоньки'],['corners','Уголки (HUD)'],['double','Двойная линия']]],
+ ['fxC1','color','Цвет 1',null,null,null,o=>o.fx&&o.fx!=='none'],['fxC2','color','Цвет 2',null,null,null,o=>['grad','scan','double'].includes(o.fx)],
+ ['fxW','range','Толщина линии',1,14,.5,o=>o.fx&&o.fx!=='none'],['fxGlow','range','Сила свечения',0,80,1,o=>o.fx&&o.fx!=='none'],['fxPulse','check','Пульсация свечения',null,null,null,o=>o.fx&&o.fx!=='none']];
 const FIELDS={
  logo:[['src','file','Логотип (PNG с прозрачностью, GIF, WebP, видео)'],
   ['d3','sel','3D-режим',[['off','Выкл — обычная 2D-анимация'],['turn','3D: вращение 360°'],['sway','3D: покачивание'],['tilt','3D: наклон, парение']]],
@@ -804,15 +865,15 @@ function fieldHTML(sc,o,[k,kind,label,a,b2,st,cond]){
  if(kind==='files')return `<div class="row"><label>${label}</label><label class="btn">Добавить иконки<input type="file" hidden multiple accept="image/*" ${d} data-f="1"></label><div class="thumbs" data-thumbs="1">${(v||[]).map((i,n)=>A[i]?`<div draggable="true" data-ti="${n}" title="Перетащи, чтобы поменять порядок" style="background-image:url(${A[i].url})"><button data-rmi="${n}" aria-label="Убрать иконку">✕</button><span class="mv"><button data-mv="${n}:-1" aria-label="Левее">‹</button><button data-mv="${n}:1" aria-label="Правее">›</button></span></div>`:'').join('')}</div>
  ${(v||[]).length>1?'<p class="note" style="margin-top:4px">Перетаскивай иконки мышкой или жми ‹ › — так меняется порядок.</p>':''}</div>`;
  return '';}
-function scopeObj(s){const b=P.blocks.find(q=>q.id===sel);return {b,bs:b&&b.st,st:P.style,bm:P.bg.main,bsd:P.bg.side,g:P,bg:P.bg,wm:P.wm}[s];}
+function scopeObj(s){const b=P.blocks.find(q=>q.id===sel);return {b,bs:b&&b.st,st:P.style,bm:P.bg.main,bsd:P.bg.side,g:P,bg:P.bg,wm:P.wm,fr:P.frame}[s];}
 function renderProps(){const b=P.blocks.find(q=>q.id===sel);const el=$('props');
  if(!b){el.innerHTML='<h1 style="font-size:16px">Свойства</h1><div class="empty">Кликни по блоку на витрине, чтобы настроить его.<br><br>Файлы можно перетаскивать прямо на блоки, а картинку из буфера — вставить через <kbd>Ctrl</kbd>+<kbd>V</kbd>.</div>';return;}
- el.innerHTML=`<h1 style="font-size:16px">${TYPES[b.type]}</h1><p class="sub">${partOf(b)==='main'?'Большая часть':'Полоска'} · перетащи блок на другую часть, чтобы перенести</p>
+ el.innerHTML=`<h1 style="font-size:16px">${TYPES[b.type]}</h1><p class="sub">${partById(partOf(b)).label} · перетащи блок на другую часть, чтобы перенести</p>
  ${FIELDS[b.type].map(f=>fieldHTML('b',b,f)).join('')}
  <details class="box" open><summary>Положение и размер</summary>
  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px"><button class="btn" data-al="h" title="По центру части по горизонтали">⇔ Центр по ширине</button><button class="btn" data-al="v" title="По центру части по вертикали">⇕ Центр по высоте</button><button class="btn" data-al="fw" title="Растянуть на ширину части с отступами как у соседей">↔ На всю ширину</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 8px">
  ${['x','y','w','h'].map(k=>`<div class="row"><label for="pos-${k}">${{x:'X',y:'Y',w:'Ширина',h:'Высота'}[k]}</label><input type="number" id="pos-${k}" data-s="b" data-k="${k}" value="${Math.round(b[k])}"></div>`).join('')}</div></details>
- <details class="box"><summary>Панель</summary><label class="crow"><input type="checkbox" id="ownst" ${b.st?'checked':''}>Свой стиль панели (иначе общий)</label>
+ <details class="box" ${b.st?'open':''}><summary>Панель и эффект рамки</summary><label class="crow"><input type="checkbox" id="ownst" ${b.st?'checked':''}>Свой стиль панели (иначе общий)</label>
  ${b.st?STYLE_F.map(f=>fieldHTML('bs',b.st,f)).join(''):'<p class="note">Сейчас используется общий стиль из вкладки «Фон и стиль».</p>'}</details>
  <div style="display:flex;gap:6px;margin-top:12px"><button class="btn" id="dupb">Дублировать</button><button class="btn" id="delb">Удалить</button></div>`;
  $('dupb').onclick=()=>dupBlock(b.id);$('delb').onclick=()=>delBlock(b.id);
@@ -832,13 +893,16 @@ function renderStyle(){const s=P.style,g=P.bg;const va=g.main.asset&&A[g.main.as
  <p class="note">В настройках профиля Steam поставь отображение фона <b>«Исходный размер»</b>, не «Во весь экран» — иначе фон масштабируется под окно и стык поедет.</p>`:''}
  </div>
  ${g.steam?'':`<label class="crow"><input type="checkbox" data-s="bgsh" data-k="shared" ${g.shared?'checked':''}>Одна картинка на обе части (как сплошной фон)</label>
- ${bgBox('bm',g.main,g.shared?'Фон':'Фон большой части')}${g.shared?'':bgBox('bsd',g.side,'Фон полоски')}`}
+ ${bgBox('bm',g.main,g.shared||PARTS().length<2?'Фон':P.layout==='five'?'Фон колонки 1':'Фон большой части')}${g.shared||PARTS().length<2?'':bgBox('bsd',g.side,P.layout==='five'?'Фон колонок 2–5':'Фон полоски')}`}
  <p class="note">Браузер артефакта не загружает картинки по ссылке из интернета — сохрани обои (например, из мастерской Steam) и загрузи файлом.</p>
  <h3>Текст и цвета</h3>
  ${fieldHTML('st',s,['font','font','Общий шрифт'])}
  ${(P.fonts||[]).length?`<div class="row"><label>Загруженные шрифты</label><div class="list">${P.fonts.map(f=>`<div class="item"><span style="font-family:'${esc(f.family)}',Inter">${esc(f.name)}</span><button class="ib" data-delfont="${esc(f.id)}" aria-label="Удалить шрифт">✕</button></div>`).join('')}</div></div>`:''}
  ${fieldHTML('st',s,['color','color','Цвет текста'])}${fieldHTML('st',s,['accent','color','Акцентный цвет'])}
  <h3>Панели (общий стиль)</h3>${STYLE_F.map(f=>fieldHTML('st',s,f)).join('')}
+ <h3>Рамка вокруг витрины</h3>
+ ${fieldHTML('fr',P.frame,['on','check','Светящаяся рамка по краю каждой части'])}
+ ${P.frame.on?[['fx','sel','Стиль',[['neon','Неон'],['grad','Градиентный перелив (вращается)'],['scan','Бегущие огоньки'],['corners','Уголки (HUD)'],['double','Двойная линия']]],['fxC1','color','Цвет 1'],['fxC2','color','Цвет 2',null,null,null,o=>['grad','scan','double'].includes(o.fx)],['fxW','range','Толщина',1,14,.5],['fxGlow','range','Свечение',0,80,1],['radius','range','Скругление',0,80,1],['inset','range','Отступ от края',0,60,1],['fxPulse','check','Пульсация']].map(f=>fieldHTML('fr',P.frame,f)).join(''):''}
  <h3>Водяной знак</h3>
  ${fieldHTML('wm',P.wm,['on','check','Показывать надпись внизу большой части'])}
  ${fieldHTML('wm',P.wm,['t1','text','Первая строка'])}${fieldHTML('wm',P.wm,['t2','text','Вторая строка (мельче)'])}
@@ -863,14 +927,15 @@ async function onField(e,isChange){const t=e.target,sc=t.dataset.s,k=t.dataset.k
   if(Array.isArray(o[k])){for(const f of files)o[k].push(await addAsset(f));}else o[k]=await addAsset(files[0]);
   if(sc==='bm'||sc==='bsd')bgDirty=true;if(sc==='bm')setTimeout(()=>{freezeBg();renderStyle();fitZoom();},300);sc==='b'?renderProps():renderStyle();commit();need=true;return;}
  let v=t.type==='checkbox'?t.checked:(t.type==='range'||t.type==='number')?+t.value:t.value;
- if(k==='gap'&&sc==='g'){const d=v-P.gap;for(const b of P.blocks)if(partOf(b)==='side')b.x+=d;P.gap=v;sizeCanvas();}
+ if(k==='gap'&&sc==='g'){const d=v-P.gap,ix=P.blocks.map(partIdx);P.blocks.forEach((b,i)=>b.x+=d*ix[i]);P.gap=v;sizeCanvas();}
  else o[k]=v;
  const out=t.parentElement.querySelector('output')||t.closest('.row')?.querySelector('output');if(out)out.textContent=t.value;
  if(sc==='bm'||sc==='bsd'||sc==='bg'){bgDirty=true;if(!isChange&&['sdx','sdy','sz'].includes(k))fitZoom();}
- if(sc==='bg'||sc==='bm'){if(k==='steam'&&v&&P.gap!==20){const d=20-P.gap;for(const b of P.blocks)if(partOf(b)==='side')b.x+=d;P.gap=20;sizeCanvas();}
+ if(sc==='bg'||sc==='bm'){if(k==='steam'&&v&&P.gap!==20){const d=20-P.gap,ix=P.blocks.map(partIdx);P.blocks.forEach((b,i)=>b.x+=d*ix[i]);P.gap=20;sizeCanvas();}
   freezeBg();if(isChange&&['steam','anim','sz','sdx','sdy'].includes(k)){renderStyle();fitZoom();}}
  if(sc==='st'&&(k==='blur'))blurCache.clear();
- if(isChange&&['wtype','d3','mat','iplate','grad','glow','stroke'].includes(k))renderProps();
+ if(isChange&&['wtype','d3','mat','iplate','grad','glow','stroke','fx'].includes(k))renderProps();
+ if(isChange&&(k==='fx'&&sc==='st'||sc==='fr'&&['on','fx'].includes(k)))renderStyle();
  if(sc==='b'&&['x','y','w','h'].includes(k))renderList();
  need=true;if(isChange)commit();}
 for(const el of [$('props'),$('p-style')]){
@@ -901,9 +966,15 @@ let dl=null;(async()=>{try{dl=window.claude&&await window.claude.use('downloads'
 async function saveFile(name,blob){
  if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Скачать '+name;msg('',a);a.click();return true;}
  try{await dl.save({filename:name,data:blob});return true;}catch(e){msg(e&&e.code==='declined'?'Сохранение отменено.':'Не удалось сохранить файл ('+(e&&e.code||'ошибка')+').');return false;}}
-const parts=()=>{const v=$('xpart').value;return v==='both'?['main','side']:[v];};
-const rect=p=>p==='main'?[0,MW]:[sideX(),SW];
-const NM={main:'showcase-main',side:'showcase-side'};
+const parts=()=>{const v=$('xpart').value,ps=PARTS();return v==='all'||!ps.some(p=>p.id===v)?ps.map(p=>p.id):[v];};
+const rect=id=>{const p=partById(id);return[p.x,p.w];};
+const NM=new Proxy({},{get:(_,id)=>partById(id).name});const lab=id=>partById(id).label;
+function syncLayoutUI(){const l=P.layout||'split',ps=PARTS();document.querySelectorAll('[data-lay]').forEach(b=>b.classList.toggle('on',b.dataset.lay===l));
+ const cur=$('xpart').value;$('xpart').innerHTML=`<option value="all">${ps.length>1?`Все части (${ps.length} ${ps.length>4?'файлов':'файла'})`:'Витрина целиком'}</option>`+(ps.length>1?ps.map(p=>`<option value="${p.id}">${p.label} — ${p.w}×${H}</option>`).join(''):'');
+ if([...$('xpart').options].some(o=>o.value===cur))$('xpart').value=cur;}
+function switchLayout(l){if((P.layout||'split')===l)return;P.lb=P.lb||{};P.lb[P.layout||'split']=P.blocks;P.layout=l;
+ P.blocks=(P.lb[l]&&P.lb[l].length)?P.lb[l]:tpl(l,P.gap);sel=null;bgDirty=true;sizeCanvas();renderList();renderProps();renderStyle();syncLayoutUI();commit();need=true;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lay]');if(b)switchLayout(b.dataset.lay);});
 function cropCanvas(p){const [x,w]=rect(p),c=document.createElement('canvas');c.width=w;c.height=H;c.getContext('2d').drawImage(cv,x,0,w,H,0,0,w,H);return c;}
 let cancel=false;
 function lock(on){busy=on;['xpng','xgif','xvid'].forEach(i=>$(i).disabled=on);$('xstop').hidden=!on;}
@@ -954,7 +1025,7 @@ async function makeGif(p,fps,maxC,limit){const [sx,w]=rect(p),animd=anyAnim(),fr
  for(let f=0;f<frames;f++){if(cancel)return null;const t=f/fps;await seekVideos(t);EX=true;render(t);EX=false;
   const d=ctx.getImageData(sx,0,w,H).data;acc+=100/fps;const cs=Math.round(acc),delay=animd?cs-last:0;last=cs;
   gifFrame(d,w,H,prev,maxC,delay,f===0,out);
-  msg(`${p==='main'?'Большая часть':'Полоска'}: кадр ${f+1}/${frames}, ${fps} fps, ${maxC} цветов — ${(out.length/1048576).toFixed(2)} МБ`);await new Promise(r=>setTimeout(r,0));
+  msg(`${lab(p)}: кадр ${f+1}/${frames}, ${fps} fps, ${maxC} цветов — ${(out.length/1048576).toFixed(2)} МБ`);await new Promise(r=>setTimeout(r,0));
   if(limit&&out.length>limit)return{over:true};}
  out.push(0x3B);return{bytes:new Uint8Array(out)};}
 $('xgif').onclick=async()=>{lock(true);cancel=false;const limit=Math.round((+$('glim').value||5)*1048576),auto=$('gauto').checked,steps=[25,20,16.67,12.5,10];const done=[];
@@ -962,7 +1033,7 @@ $('xgif').onclick=async()=>{lock(true);cancel=false;const limit=Math.round((+$('
    while(true){res=await makeGif(p,fps,col,auto?limit:0);if(!res||!res.over)break;
     if(col>64)col=col/2;else{const nf=steps.find(v=>v<fps);if(nf)fps=nf;else{res={fail:true};break;}}}
    if(!res){msg('Экспорт отменён.');break;}
-   if(res.fail){msg(`${p==='main'?'Большая часть':'Полоска'} не влезает в лимит даже на 10 fps. Сократи «Длину цикла» или убери часть анимаций.`);break;}
+   if(res.fail){msg(`${lab(p)} не влезает в лимит даже на 10 fps. Сократи «Длину цикла» или убери часть анимаций.`);break;}
    done.push([p,res.bytes,fps,col]);}
   for(const [p,b,fps,col] of done){msg(`Готово: ${NM[p]}.gif — ${(b.length/1048576).toFixed(2)} МБ (${fps} fps, ${col} цветов)`);await saveFile(NM[p]+'.gif',new Blob([b],{type:'image/gif'}));}
  }catch(e){msg('Ошибка: '+e.message);}
@@ -976,7 +1047,7 @@ $('xvid').onclick=async()=>{if(!window.MediaRecorder||!cv.captureStream){msg('Э
   const blob=await new Promise(res=>{const mr=new MediaRecorder(c.captureStream(30),{mimeType:type||undefined,videoBitsPerSecond:w*H*30*.15}),ch=[];
    mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.onstop=()=>res(REC&&REC.aborted?null:new Blob(ch,{type:type||'video/webm'}));
    t0=performance.now();tNow=0;playing=true;const start=performance.now(),dur=Math.max(2,P.L*2)*1000;
-   REC={aborted:false,tick(){EX=true;render(tNow);EX=false;cx.drawImage(cv,sx,0,w,H,0,0,w,H);need=true;const pr=(performance.now()-start)/dur;msg(`Запись видео (${p==='main'?'большая часть':'полоска'}): ${Math.min(99,pr*100|0)}%`);if(pr>=1)this.stop();},
+   REC={aborted:false,tick(){EX=true;render(tNow);EX=false;cx.drawImage(cv,sx,0,w,H,0,0,w,H);need=true;const pr=(performance.now()-start)/dur;msg(`Запись видео (${lab(p)}): ${Math.min(99,pr*100|0)}%`);if(pr>=1)this.stop();},
     stop(ab){if(ab)this.aborted=true;if(mr.state!=='inactive')mr.stop();}};mr.start(250);});
   REC=null;if(!blob){msg('Запись отменена.');break;}await saveFile(NM[p]+'.'+ext,blob);}
  REC=null;['xpng','xgif','xvid'].forEach(i=>$(i).disabled=false);$('xstop').hidden=true;need=true;};
@@ -986,7 +1057,7 @@ $('xvid').onclick=async()=>{if(!window.MediaRecorder||!cv.captureStream){msg('Э
  try{const s=await kvGet('project');if(s){const p=JSON.parse(s);if(p&&p.blocks){P=Object.assign(defaults(),p);P.blocks=P.blocks.map(b=>Object.assign(defBlock(b.type,0,0,0,0),b));
    const ids=refs();for(const id of ids){if(!id)continue;const blob=await kvGet('asset:'+id);if(blob)await buildAsset(id,blob);}
    P.fonts=P.fonts||[];for(const f of P.fonts){const blob=await kvGet('asset:'+f.id);if(blob)await registerFont(f,blob);}}}}catch(e){}
- hist=[JSON.stringify(P)];hi=0;freezeBg();sizeCanvas();renderList();renderProps();renderStyle();bgDirty=true;need=true;requestAnimationFrame(loop);
+ hist=[JSON.stringify(P)];hi=0;freezeBg();sizeCanvas();syncLayoutUI();renderList();renderProps();renderStyle();bgDirty=true;need=true;requestAnimationFrame(loop);
  setTimeout(fitZoom,300);document.fonts.ready.then(()=>need=true);})();
 }
 </script>
