@@ -56,3 +56,20 @@ SSB — Steam Showcase Builder. A free, no-install editor for Steam profile show
 ### 🌐 Other
 - 5 languages: English, Українська, Русский, Español, Deutsch
 - Runs 100% in the browser — no install, no account, files never leave your device
+
+## Showcase modes
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center"><img src="images/mode_single.png" width="260" alt="Featured Artwork"></td>
+    <td align="center"><img src="images/mode_split.png" width="260" alt="Artwork Showcase"></td>
+    <td align="center"><img src="images/mode_five.png" width="260" alt="Workshop Showcase"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Featured Artwork</b><br><sub>1 file · 1423×2085</sub></td>
+    <td align="center"><b>Artwork Showcase</b><br><sub>2 files · 1143 + 226</sub></td>
+    <td align="center"><b>Workshop Showcase</b><br><sub>5 files · 5 × 268</sub></td>
+  </tr>
+</table>
+</div>
